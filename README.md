@@ -27,14 +27,3 @@ K - King
 
 Backspace - Undo last card
 Enter - Reset table
-
-## How to use
-
-1. Press the suit, then the card.
-   Example: 9 of Spades = S, then 9
-   Example: King of Hearts = H, then K
-2. Cards go to the right hand automatically (Player, Banker, Player, Banker, then third cards if needed).
-3. The winner shows when the round is done.
-4. Press Enter for the next round.
-
-The suit stays selected until you change it.
