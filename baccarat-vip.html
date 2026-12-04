@@ -49,7 +49,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Geo
   text-shadow:0 4px 0 #000,0 0 30px rgba(0,0,0,.8);opacity:0;transform:scale(.7);transition:.45s cubic-bezier(.2,1.4,.4,1)}
 #banner.show{opacity:1;transform:none}
 /* control panel */
-#panel{position:absolute;left:0;right:0;bottom:0;height:250px;padding:18px 40px;display:flex;gap:34px;align-items:center;
+#panel{position:absolute;left:0;right:0;bottom:0;height:290px;padding:14px 40px;display:flex;gap:34px;align-items:center;
   background:linear-gradient(#0c0706ee,#000);border-top:3px solid var(--gold);transition:transform .35s;z-index:10}
 #panel.off{transform:translateY(100%)}
 #panel h3{font-size:22px;color:var(--gold);margin-bottom:10px;font-weight:normal;letter-spacing:.08em}
@@ -62,9 +62,11 @@ button:hover{background:#3a2a1a}button:active{transform:scale(.94)}
 .suits button.sel{background:var(--gold);color:#000;box-shadow:0 0 22px var(--gold)}
 .suits button.r.sel{color:#b00}
 .ranks button{width:92px;height:80px;font-size:38px;font-weight:bold}
-.side{display:flex;flex-direction:column;gap:10px;min-width:300px}
-.side button{height:52px;font-size:22px;padding:0 16px}
-#next{font-size:26px;color:var(--gold2);margin-bottom:4px}
+.side{display:flex;flex-direction:column;gap:8px;min-width:330px}
+.side button{height:46px;font-size:22px;padding:0 16px}
+.row{display:flex;gap:10px}.row button{flex:1}
+#winP{border-color:#f0b030;color:#f3b63a}#winB{border-color:#e42626;color:#ff6a62}#winT{border-color:#f6e3a1;color:#f6e3a1;flex:.45}
+#next{font-size:24px;color:var(--gold2);margin-bottom:4px}
 #next b{color:#fff}
 .keys{font-size:15px;opacity:.55;margin-top:2px}
 </style>
@@ -92,9 +94,10 @@ button:hover{background:#3a2a1a}button:active{transform:scale(.94)}
     </div>
     <div class="side">
       <div id="next"></div>
+      <div class="row"><button id="winP">Player wins</button><button id="winB">Banker wins</button><button id="winT">Tie</button></div>
       <button id="undo">Undo last card</button>
       <button id="newr">Reset</button>
-      <div class="keys">Keys: S H D C suit · A 2–9 0 J Q K card · Backspace undo · Enter reset · T show/hide this panel</div>
+      <div class="keys">Keys: S H D C suit · A 2–9 0 J Q K card · P Player · B Banker · T Tie · Backspace undo · Enter reset · M panel</div>
     </div>
   </div>
 </div>
@@ -102,7 +105,7 @@ button:hover{background:#3a2a1a}button:active{transform:scale(.94)}
 <script>
 const SUITS={S:{s:'♠',n:'Spades',red:false},H:{s:'♥',n:'Hearts',red:true},D:{s:'♦',n:'Diamonds',red:true},C:{s:'♣',n:'Clubs',red:false}};
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const st={P:[],B:[],suit:'S'};
+const st={P:[],B:[],suit:'S',win:null};
 const $=id=>document.getElementById(id);
 
 const val=c=>c.r==='A'?1:(['10','J','Q','K'].includes(c.r)?0:+c.r);
@@ -161,21 +164,16 @@ function renderHand(k){
 function render(){
   renderHand('P');renderHand('B');
   const a=analyze();
-  const done=a.done&&st.P.length>=2&&st.B.length>=2;
-  $('zP').classList.remove('win');$('zB').classList.remove('win');
+  $('zP').classList.toggle('win',st.win==='P');$('zB').classList.toggle('win',st.win==='B');
   const ban=$('banner');
-  if(done){
-    const p=tot(st.P),b=tot(st.B);
-    let w,t,col;
-    if(p>b){w='zP';t='PLAYER WINS';col='#f3b63a';}
-    else if(b>p){w='zB';t='BANKER WINS';col='#ff5a52';}
-    else{w='none';t='TIE';col='#f6e3a1';}
-    if($(w))$(w).classList.add('win');
-    ban.textContent=t;ban.style.color=col;ban.classList.add('show');
-    $('next').innerHTML='Round complete — press <b>Reset</b>';
+  if(st.win){
+    ban.textContent=st.win==='P'?'PLAYER WINS':st.win==='B'?'BANKER WINS':'TIE';
+    ban.style.color=st.win==='P'?'#f3b63a':st.win==='B'?'#ff5a52':'#f6e3a1';
+    ban.classList.add('show');
+    $('next').innerHTML='Winner shown — press <b>Reset</b> for the next round';
   }else{
     ban.classList.remove('show');
-    $('next').innerHTML='Next card goes to: <b style="color:'+(a.next==='P'?'#f3b63a':'#ff5a52')+'">'+(a.next==='P'?'PLAYER':'BANKER')+'</b>';
+    $('next').innerHTML=a.next?'Next card goes to: <b style="color:'+(a.next==='P'?'#f3b63a':'#ff5a52')+'">'+(a.next==='P'?'PLAYER':'BANKER')+'</b>':'All cards dealt — press <b>P</b>, <b>B</b> or <b>T</b> for the result';
   }
   document.querySelectorAll('#suits button').forEach(b=>b.classList.toggle('sel',b.dataset.s===st.suit));
 }
@@ -183,10 +181,12 @@ function render(){
 function addCard(r){
   const a=analyze();
   if(!a.next||(a.done&&st.P.length>=2&&st.B.length>=2)) return;
+  st.win=null;
   st[a.next].push({r,s:st.suit});
   render();
 }
 function undo(){
+  st.win=null;
   // remove most recent card in deal order
   const order=[];let P=0,B=0;
   const snap=()=>{};
@@ -207,7 +207,10 @@ function undo(){
   render();
 }
 function newRound(){
-  st.P=[];st.B=[];shown={P:0,B:0};render();
+  st.P=[];st.B=[];st.win=null;shown={P:0,B:0};render();
+}
+function setWin(w){
+  st.win=(st.win===w)?null:w;render();
 }
 // build controls
 const sb=$('suits');
@@ -218,14 +221,18 @@ Object.entries(SUITS).forEach(([k,v])=>{
 RANKS.forEach(r=>{
   const b=document.createElement('button');b.textContent=r;b.onclick=()=>addCard(r);$('ranks').appendChild(b);
 });
+$('winP').onclick=()=>setWin('P');$('winB').onclick=()=>setWin('B');$('winT').onclick=()=>setWin('T');
 $('undo').onclick=undo;$('newr').onclick=newRound;
 const togglePanel=()=>$('panel').classList.toggle('off');
 
 document.addEventListener('keydown',e=>{
   const k=e.key.toUpperCase();
-  if(k==='T')return togglePanel();
+  if(k==='M')return togglePanel();
   if(k==='BACKSPACE')return undo();
   if(k==='ENTER')return newRound();
+  if(k==='P')return setWin('P');
+  if(k==='B')return setWin('B');
+  if(k==='T')return setWin('T');
   if(['S','H','D','C'].includes(k)){st.suit=k;return render();}
   if(k==='0')return addCard('10');
   if(['A','J','Q','K'].includes(k)||/^[2-9]$/.test(k))addCard(k);

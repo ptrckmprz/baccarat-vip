@@ -5,7 +5,7 @@ Keep `casino-plus.png` in the same folder.
 
 ## Panel
 
-T - Show / hide controls
+M - Show / hide controls
 
 ## Suit (press first)
 
@@ -22,6 +22,13 @@ A - Ace
 J - Jack
 Q - Queen
 K - King
+
+## Winner (manual)
+
+P - Player Wins
+B - Banker Wins
+T - Tie
+(press the same key again to remove it)
 
 ## Other
 
