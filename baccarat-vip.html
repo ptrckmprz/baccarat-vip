@@ -105,7 +105,7 @@ button:hover{background:#3a2a1a}button:active{transform:scale(.94)}
 <script>
 const SUITS={S:{s:'♠',n:'Spades',red:false},H:{s:'♥',n:'Hearts',red:true},D:{s:'♦',n:'Diamonds',red:true},C:{s:'♣',n:'Clubs',red:false}};
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const st={P:[],B:[],suit:'S',win:null};
+const st={P:[],B:[],suit:'S',win:null,seq:[]};
 const $=id=>document.getElementById(id);
 
 const val=c=>c.r==='A'?1:(['10','J','Q','K'].includes(c.r)?0:+c.r);
@@ -134,6 +134,14 @@ function analyze(){
   return {next:null,done:true,msg:''};
 }
 
+// Baccarat rules only *suggest* where the next card goes.
+// Nothing is enforced: the operator can keep dealing cards at any time.
+function pickTarget(){
+  const a=analyze();
+  if(a.next) return a.next;
+  return st.P.length<=st.B.length?'P':'B';
+}
+
 function cardEl(c){
   const s=SUITS[c.s];
   const d=document.createElement('div');
@@ -148,7 +156,8 @@ function renderHand(k){
   const box=$('h'+k), hand=st[k];
   if(shown[k]>hand.length||hand.length===0){box.innerHTML='';shown[k]=0;}
   box.innerHTML='';
-  for(let i=0;i<3;i++){
+  const slots=Math.max(3,hand.length);
+  for(let i=0;i<slots;i++){
     const slot=document.createElement('div');slot.className='slot';
     if(hand[i]){
       const el=cardEl(hand[i]);
@@ -163,7 +172,7 @@ function renderHand(k){
 
 function render(){
   renderHand('P');renderHand('B');
-  const a=analyze();
+  const next=pickTarget();
   $('zP').classList.toggle('win',st.win==='P');$('zB').classList.toggle('win',st.win==='B');
   const ban=$('banner');
   if(st.win){
@@ -173,41 +182,26 @@ function render(){
     $('next').innerHTML='Winner shown — press <b>Reset</b> for the next round';
   }else{
     ban.classList.remove('show');
-    $('next').innerHTML=a.next?'Next card goes to: <b style="color:'+(a.next==='P'?'#f3b63a':'#ff5a52')+'">'+(a.next==='P'?'PLAYER':'BANKER')+'</b>':'All cards dealt — press <b>P</b>, <b>B</b> or <b>T</b> for the result';
+    $('next').innerHTML='Next card goes to: <b style="color:'+(next==='P'?'#f3b63a':'#ff5a52')+'">'+(next==='P'?'PLAYER':'BANKER')+'</b>';
   }
   document.querySelectorAll('#suits button').forEach(b=>b.classList.toggle('sel',b.dataset.s===st.suit));
 }
 
 function addCard(r){
-  const a=analyze();
-  if(!a.next||(a.done&&st.P.length>=2&&st.B.length>=2)) return;
+  const k=pickTarget();
   st.win=null;
-  st[a.next].push({r,s:st.suit});
+  st[k].push({r,s:st.suit});
+  st.seq.push(k);
   render();
 }
 function undo(){
   st.win=null;
-  // remove most recent card in deal order
-  const order=[];let P=0,B=0;
-  const snap=()=>{};
-  // reconstruct order by replaying analyze on counts
-  const tp=st.P.length,tb=st.B.length;let p=0,b=0;const seq=[];
-  const real={P:st.P,B:st.B};
-  st.P=[];st.B=[];
-  while(p<tp||b<tb){
-    const a=analyze();
-    let k=a.next;
-    if(!k||(k==='P'&&p>=tp)||(k==='B'&&b>=tb)) k=p<tp?'P':'B';
-    st[k].push(real[k][k==='P'?p:b]);seq.push(k);
-    k==='P'?p++:b++;
-  }
-  st.P=real.P.slice();st.B=real.B.slice();
-  const last=seq.pop();
-  if(last) st[last].pop();
+  const k=st.seq.pop();
+  if(k) st[k].pop();
   render();
 }
 function newRound(){
-  st.P=[];st.B=[];st.win=null;shown={P:0,B:0};render();
+  st.P=[];st.B=[];st.win=null;st.seq=[];shown={P:0,B:0};render();
 }
 function setWin(w){
   st.win=(st.win===w)?null:w;render();
