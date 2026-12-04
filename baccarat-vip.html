@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP Baccarat</title>
+<style>
+:root{--gold:#d9b45a;--gold2:#f6e3a1;--cream:#efe3b0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Georgia,"Palatino Linotype",serif;color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:#000;overflow:hidden}
+/* orange rail + ears */
+#rail{position:absolute;left:20px;top:10px;width:1880px;height:1062px;border-radius:40px 40px 940px 940px / 40px 40px 560px 560px;
+  background:linear-gradient(180deg,#f7a640 0%,#d8701a 35%,#a44a09 75%,#7a3304 100%);
+  box-shadow:0 30px 80px #000,inset 0 0 0 4px rgba(255,214,150,.45),inset 0 -10px 30px rgba(60,20,0,.55)}
+.ear{position:absolute;top:10px;width:230px;height:60px;border-radius:30px;z-index:3;
+  background:linear-gradient(180deg,#f7a640,#c8620f 60%,#8f3e07);box-shadow:inset 0 0 0 3px rgba(255,214,150,.45),0 6px 12px rgba(0,0,0,.5)}
+#earL{left:20px}#earR{right:20px}
+/* felt */
+#felt{position:absolute;left:56px;top:38px;width:1808px;height:1000px;border-radius:20px 20px 904px 904px / 20px 20px 540px 540px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#0c7a18 0%,#07570f 30%,#043a12 62%,#02230d 100%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.35)}
+#felt::before{content:"";position:absolute;inset:0;opacity:.06;background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:6px 6px}
+#lay{position:absolute;left:0;top:0;width:1808px;height:1000px}
+#mid{position:absolute;left:903px;top:200px;width:3px;height:400px;background:linear-gradient(var(--cream),rgba(239,227,176,.2));opacity:.8}
+#dealer{position:absolute;left:50%;top:34px;width:760px;height:130px;margin-left:-380px;display:flex;justify-content:center;align-items:center}
+#dealer img{max-height:130px;max-width:760px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+/* hands printed on the table */
+.zone{position:absolute;top:150px;width:526px;height:480px}
+#zP{left:348px}#zB{left:934px}
+.zone h2{position:absolute;top:42px;left:0;right:0;text-align:center;font-size:68px;letter-spacing:.12em;font-weight:bold;
+  text-shadow:0 2px 0 rgba(0,0,0,.7),0 0 1px #000;transition:.4s}
+#zP h2{color:#f0b030}#zB h2{color:#e42626}
+.zone.win h2{text-shadow:0 0 28px currentColor,0 0 60px currentColor,0 2px 0 #000}
+#zP{--c:rgba(255,200,70,.95)}#zB{--c:rgba(255,80,70,.95)}
+.zone.win .card{box-shadow:0 0 45px 8px var(--c),0 14px 28px rgba(0,0,0,.6)}
+.hand{position:absolute;left:0;right:0;top:128px;display:flex;justify-content:center;gap:16px}
+.slot{width:166px;height:238px;border-radius:14px;border:2px solid rgba(239,227,176,.5);background:rgba(0,0,0,.14);perspective:900px}
+.card{width:166px;height:238px;border-radius:14px;background:#fff;position:relative;color:#111;
+  box-shadow:0 14px 28px rgba(0,0,0,.6),inset 0 0 0 2px #ddd;animation:deal .6s cubic-bezier(.2,.8,.2,1)}
+.card.red{color:#c3141f}
+@keyframes deal{from{transform:translateY(-300px) rotateY(180deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.card .c{position:absolute;font-weight:bold;text-align:center;line-height:1}
+.card .c b{display:block;font-size:50px;font-family:Georgia,serif}
+.card .c i{display:block;font-style:normal;font-size:38px;margin-top:2px}
+.card .tl{left:12px;top:10px}.card .br{right:12px;bottom:10px;transform:rotate(180deg)}
+.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;opacity:.9}
+.total{position:absolute;left:0;right:0;top:384px;display:flex;justify-content:center;align-items:center;gap:18px;font-size:30px;color:var(--gold2)}
+.total b{display:inline-block;width:88px;height:88px;line-height:84px;border-radius:50%;text-align:center;font-size:54px;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 60%,#8a6a1c);color:#1a1205;border:3px solid #fff3c4;box-shadow:0 6px 16px #000}
+#banner{position:absolute;left:0;right:0;top:668px;text-align:center;font-size:64px;font-weight:bold;letter-spacing:.14em;
+  text-shadow:0 4px 0 #000,0 0 30px rgba(0,0,0,.8);opacity:0;transform:scale(.7);transition:.45s cubic-bezier(.2,1.4,.4,1)}
+#banner.show{opacity:1;transform:none}
+/* control panel */
+#panel{position:absolute;left:0;right:0;bottom:0;height:250px;padding:18px 40px;display:flex;gap:34px;align-items:center;
+  background:linear-gradient(#0c0706ee,#000);border-top:3px solid var(--gold);transition:transform .35s;z-index:10}
+#panel.off{transform:translateY(100%)}
+#panel h3{font-size:22px;color:var(--gold);margin-bottom:10px;font-weight:normal;letter-spacing:.08em}
+.suits,.ranks{display:flex;gap:10px}
+.ranks{flex-wrap:wrap;width:760px}
+button{font-family:inherit;cursor:pointer;border:2px solid var(--gold);background:#1b120d;color:#fff;border-radius:12px;transition:.12s}
+button:hover{background:#3a2a1a}button:active{transform:scale(.94)}
+.suits button{width:100px;height:100px;font-size:62px;line-height:1}
+.suits button.r{color:#ff5050}
+.suits button.sel{background:var(--gold);color:#000;box-shadow:0 0 22px var(--gold)}
+.suits button.r.sel{color:#b00}
+.ranks button{width:92px;height:80px;font-size:38px;font-weight:bold}
+.side{display:flex;flex-direction:column;gap:10px;min-width:300px}
+.side button{height:52px;font-size:22px;padding:0 16px}
+#next{font-size:26px;color:var(--gold2);margin-bottom:4px}
+#next b{color:#fff}
+.keys{font-size:15px;opacity:.55;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="rail"></div>
+  <div class="ear" id="earL"></div><div class="ear" id="earR"></div>
+  <div id="felt">
+    <svg id="lay" viewBox="0 0 1808 1000" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="dealer"><img src="casino-plus.png" alt="Casino Plus"></div>
+    <div id="mid"></div>
+    <div class="zone" id="zP"><h2>PLAYER</h2><div class="hand" id="hP"></div><div class="total" id="tP"></div></div>
+    <div class="zone" id="zB"><h2>BANKER</h2><div class="hand" id="hB"></div><div class="total" id="tB"></div></div>
+    <div id="banner"></div>
+  </div>
+
+  <div id="panel" class="off">
+    <div>
+      <h3>1. Pick the suit</h3>
+      <div class="suits" id="suits"></div>
+    </div>
+    <div>
+      <h3>2. Pick the card number — it goes to the hand shown on the right</h3>
+      <div class="ranks" id="ranks"></div>
+    </div>
+    <div class="side">
+      <div id="next"></div>
+      <button id="undo">Undo last card</button>
+      <button id="newr">Reset</button>
+      <div class="keys">Keys: S H D C suit · A 2–9 0 J Q K card · Backspace undo · Enter reset · T show/hide this panel</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUITS={S:{s:'♠',n:'Spades',red:false},H:{s:'♥',n:'Hearts',red:true},D:{s:'♦',n:'Diamonds',red:true},C:{s:'♣',n:'Clubs',red:false}};
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const st={P:[],B:[],suit:'S'};
+const $=id=>document.getElementById(id);
+
+const val=c=>c.r==='A'?1:(['10','J','Q','K'].includes(c.r)?0:+c.r);
+const tot=h=>h.reduce((a,c)=>a+val(c),0)%10;
+
+function analyze(){
+  const {P,B}=st;
+  if(P.length<2||B.length<2){
+    return {next:(P.length<2&&P.length<=B.length)?'P':'B',msg:''};
+  }
+  const pt=tot(P.slice(0,2)), bt=tot(B.slice(0,2));
+  if(pt>=8||bt>=8){
+    return {next:null,done:true,msg:'Natural '+Math.max(pt,bt)+' — no more cards'};
+  }
+  if(P.length===2){
+    if(pt<=5) return {next:'P',msg:'Player has '+pt+' — Player draws a third card'};
+    if(bt<=5) return {next:'B',msg:'Player stands on '+pt+' — Banker draws a third card'};
+    return {next:null,done:true,msg:'Both hands stand'};
+  }
+  const v=val(P[2]);
+  if(B.length===2){
+    const d=bt<=2||(bt===3&&v!==8)||(bt===4&&v>=2&&v<=7)||(bt===5&&v>=4&&v<=7)||(bt===6&&(v===6||v===7));
+    if(d) return {next:'B',msg:'Banker has '+bt+' — Banker draws a third card'};
+    return {next:null,done:true,msg:''};
+  }
+  return {next:null,done:true,msg:''};
+}
+
+function cardEl(c){
+  const s=SUITS[c.s];
+  const d=document.createElement('div');
+  d.className='card'+(s.red?' red':'');
+  const corner=`<b>${c.r}</b><i>${s.s}</i>`;
+  d.innerHTML=`<div class="c tl">${corner}</div><div class="c br">${corner}</div><div class="mid">${s.s}</div>`;
+  return d;
+}
+
+let shown={P:0,B:0};
+function renderHand(k){
+  const box=$('h'+k), hand=st[k];
+  if(shown[k]>hand.length||hand.length===0){box.innerHTML='';shown[k]=0;}
+  box.innerHTML='';
+  for(let i=0;i<3;i++){
+    const slot=document.createElement('div');slot.className='slot';
+    if(hand[i]){
+      const el=cardEl(hand[i]);
+      if(i>=shown[k]){} else el.style.animation='none';
+      slot.style.border='none';slot.appendChild(el);
+    }
+    box.appendChild(slot);
+  }
+  shown[k]=hand.length;
+  $('t'+k).innerHTML=hand.length?`<span>Total</span><b>${tot(st[k])}</b>`:'';
+}
+
+function render(){
+  renderHand('P');renderHand('B');
+  const a=analyze();
+  const done=a.done&&st.P.length>=2&&st.B.length>=2;
+  $('zP').classList.remove('win');$('zB').classList.remove('win');
+  const ban=$('banner');
+  if(done){
+    const p=tot(st.P),b=tot(st.B);
+    let w,t,col;
+    if(p>b){w='zP';t='PLAYER WINS';col='#f3b63a';}
+    else if(b>p){w='zB';t='BANKER WINS';col='#ff5a52';}
+    else{w='none';t='TIE';col='#f6e3a1';}
+    if($(w))$(w).classList.add('win');
+    ban.textContent=t;ban.style.color=col;ban.classList.add('show');
+    $('next').innerHTML='Round complete — press <b>Reset</b>';
+  }else{
+    ban.classList.remove('show');
+    $('next').innerHTML='Next card goes to: <b style="color:'+(a.next==='P'?'#f3b63a':'#ff5a52')+'">'+(a.next==='P'?'PLAYER':'BANKER')+'</b>';
+  }
+  document.querySelectorAll('#suits button').forEach(b=>b.classList.toggle('sel',b.dataset.s===st.suit));
+}
+
+function addCard(r){
+  const a=analyze();
+  if(!a.next||(a.done&&st.P.length>=2&&st.B.length>=2)) return;
+  st[a.next].push({r,s:st.suit});
+  render();
+}
+function undo(){
+  // remove most recent card in deal order
+  const order=[];let P=0,B=0;
+  const snap=()=>{};
+  // reconstruct order by replaying analyze on counts
+  const tp=st.P.length,tb=st.B.length;let p=0,b=0;const seq=[];
+  const real={P:st.P,B:st.B};
+  st.P=[];st.B=[];
+  while(p<tp||b<tb){
+    const a=analyze();
+    let k=a.next;
+    if(!k||(k==='P'&&p>=tp)||(k==='B'&&b>=tb)) k=p<tp?'P':'B';
+    st[k].push(real[k][k==='P'?p:b]);seq.push(k);
+    k==='P'?p++:b++;
+  }
+  st.P=real.P.slice();st.B=real.B.slice();
+  const last=seq.pop();
+  if(last) st[last].pop();
+  render();
+}
+function newRound(){
+  st.P=[];st.B=[];shown={P:0,B:0};render();
+}
+// build controls
+const sb=$('suits');
+Object.entries(SUITS).forEach(([k,v])=>{
+  const b=document.createElement('button');b.textContent=v.s;b.dataset.s=k;b.title=v.n;if(v.red)b.className='r';
+  b.onclick=()=>{st.suit=k;render();};sb.appendChild(b);
+});
+RANKS.forEach(r=>{
+  const b=document.createElement('button');b.textContent=r;b.onclick=()=>addCard(r);$('ranks').appendChild(b);
+});
+$('undo').onclick=undo;$('newr').onclick=newRound;
+const togglePanel=()=>$('panel').classList.toggle('off');
+
+document.addEventListener('keydown',e=>{
+  const k=e.key.toUpperCase();
+  if(k==='T')return togglePanel();
+  if(k==='BACKSPACE')return undo();
+  if(k==='ENTER')return newRound();
+  if(['S','H','D','C'].includes(k)){st.suit=k;return render();}
+  if(k==='0')return addCard('10');
+  if(['A','J','Q','K'].includes(k)||/^[2-9]$/.test(k))addCard(k);
+});
+
+function drawLayout(){
+  const cx=904,cy=560,R=[[420,330],[480,375],[540,420]];
+  const P=(rx,ry,t)=>[cx+rx*Math.cos(t),cy+ry*Math.sin(t)];
+  const arc=(rx,ry)=>`<path d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 0 ${cx+rx} ${cy}" fill="none"/>`;
+  let h=R.map(r=>arc(r[0],r[1])).join('');
+  for(let k=0;k<=8;k++){
+    const t=Math.PI*k/8,a=P(R[0][0],R[0][1],t);let b=P(R[2][0],R[2][1],t);
+    if(k===0)b=[1808,cy];if(k===8)b=[0,cy];
+    h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  }
+  let d='';
+  $('lay').innerHTML=`<g stroke="#efe3b0" stroke-opacity=".75" stroke-width="2.5">${h}</g>${d}`;
+}
+function fit(){
+  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  $('stage').style.transform='translate(-50%,-50%) scale('+s+')';
+}
+addEventListener('resize',fit);drawLayout();fit();render();
+</script>
+</body>
+</html>
